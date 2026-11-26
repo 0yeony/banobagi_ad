@@ -16,7 +16,7 @@
 - **1-4** 만들 목록(광고명, 세트, 형식, 파일, 문구 요약, 링크)을 표로 보여 주고 "진행해"를 받는다. 같은 세트에 들어갈 건은 한 번에 묶는다.
 - **1-5** 파일 업로드: 업로드 창을 띄워 담당자가 PC에서 파일을 고르게 하고, 돌아온 이미지 hash를 파일 이름과 짝짓는다. 미디어 라이브러리에 같은 파일이 있으면 그 hash를 써도 된다. (`ads_creative_upload_media` LOCAL_FILE, `ads_get_ad_images`)
 - **1-6** 단일 이미지(파일 세로 칸이 빈 행): inline creative = `object_story_spec`(page_id, instagram_user_id, link_data: link, image_hash, message, name, description, call_to_action) + `degrees_of_freedom_spec.creative_features_spec`(product_extensions=OPT_IN, inline_comment·image_brightness_and_contrast·enhance_cta·text_optimizations·image_touchups·reveal_details_over_time=OPT_OUT) + `creative_sourcing_spec.associated_product_set_id`=All Products. url_tags는 넣지 않는다(올리브영 쪽 자동). (`ads_create_ad`; `product_extensions_product_set_id`는 거절되므로 쓰지 않음)
-- **1-7** 노출 위치별 이미지(파일 세로 칸이 있는 행): inline creative = `object_story_spec`(page_id, instagram_user_id만) + `asset_feed_spec`(images: 세로 파일 img_vertical + 1:1 파일 img_main, bodies, titles, descriptions, link_urls, call_to_action_types, ad_formats [SINGLE_IMAGE], optimization_type PLACEMENT, asset_customization_rules: ① img_vertical → instagram stream·story·reels + facebook story·facebook_reels, priority 1 ② img_main → facebook·instagram·messenger·audience_network·threads, priority 2) + 1-6과 같은 degrees_of_freedom_spec·creative_sourcing_spec. url_tags는 넣지 않는다. (`ads_create_ad`; `ads_create_creative`의 placement_customizations로는 카탈로그를 넣을 수 없음)
+- **1-7** 노출 위치별 이미지(파일 세로 칸이 있는 행): inline creative = `object_story_spec`(page_id, instagram_user_id만) + `asset_feed_spec`(images: 세로 파일(4:5 또는 9:16) img_vertical + 1:1 파일 img_main, bodies, titles, descriptions, link_urls, call_to_action_types, ad_formats [SINGLE_IMAGE], optimization_type PLACEMENT, asset_customization_rules: ① img_vertical → instagram stream·story·reels + facebook story·facebook_reels, priority 1 ② img_main → facebook·instagram·messenger·audience_network·threads, priority 2) + 1-6과 같은 degrees_of_freedom_spec·creative_sourcing_spec. url_tags는 넣지 않는다. (`ads_create_ad`; `ads_create_creative`의 placement_customizations로는 카탈로그를 넣을 수 없음)
 - **1-8** 꺼진 상태로 게시: 초안의 상태를 PAUSED로 바꾼 뒤 그 광고만 게시한다. 켜기 옵션을 쓰지 않고, 캠페인·세트는 게시하거나 켜지 않는다. 초안은 만든 사람에게만 보이므로 반드시 게시한다. (`ads_update_entity` {"status":"PAUSED"} → `ads_activate_entity` entity_type=ad, object_ids=[광고 ID], publish_as_active=false)
 - **1-9** 확인: 다시 조회해 상태가 PAUSED인지, product_extensions가 켜졌는지 본다. (`ads_get_ad_entities`, `ads_get_creatives`)
 - **1-10** 기록: R 처리 일시, S 결과 광고 ID(`cold: <ID>` 줄바꿈 `warm: <ID>`), T 크리에이티브 ID, U 카탈로그 확인(`켜짐` 또는 확인되지 않으면 `광고 관리자에서 확인 필요`), V 처리 메시지, 빈 A 소재 코드를 채우고 상태를 `등록됨`으로. 작업 기록 탭에 한 줄 추가.
@@ -36,7 +36,7 @@
 
 ## 4. 문구 초안 ("문구 써줘")
 - **4-1** 이미지를 보고 기본 세팅값의 문구 구조로 기본 텍스트·헤드라인·설명 초안을 쓴다. 에센스는 30ml(g 금지), 정확한 판매가 금지(10+2, 특가 등으로), 미백·주름 2중 기능성은 화이트닝 제품 소재에만.
-- **4-2** 광고명은 이름 규칙으로, 이미지 크기로 비율을 나눠 파일 칸에 넣는다(1080x1080 = 1:1, 1080x1440 = 3:4, 1080x1920 = 9:16).
+- **4-2** 광고명은 이름 규칙으로, 이미지 크기로 비율을 나눠 파일 칸에 넣는다(1080x1080 = 1:1 → 파일 1:1 칸, 1080x1350 = 4:5와 1080x1920 = 9:16 → 파일 세로 칸).
 - **4-3** 초안을 광고 세팅 새 행에 `작성 중`으로 적는다. 모르는 값(모델 사용 기간, AI 제작 여부)은 비워 두고 묻는다.
 
 ## 5. 점검 ("점검해줘")

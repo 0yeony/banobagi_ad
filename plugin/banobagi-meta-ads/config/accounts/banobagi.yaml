@@ -22,7 +22,7 @@ setup_sheet: "1us5ivg37BQibiKGhT8dljEhL7NuTdh1_6I_yOq5EzOk"   # 구글 시트: '
 
 creative_defaults:
   status: PAUSED
-  placements: { ig_feed_story_reels: "3:4", others: "1:1" }
+  placements: { ig_feed_story_reels: "4:5", others: "1:1" }
   advantage_plus: { catalog_product_set: all_products, others: off }
 
 naming:

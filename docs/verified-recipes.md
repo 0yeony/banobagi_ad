@@ -48,7 +48,7 @@
   "object_story_spec": {"page_id": "<페이지 ID>", "instagram_user_id": "<인스타 ID>"},
   "asset_feed_spec": {
     "images": [
-      {"hash": "<3:4 hash>", "adlabels": [{"name": "img_vertical"}]},
+      {"hash": "<세로 4:5·9:16 hash>", "adlabels": [{"name": "img_vertical"}]},
       {"hash": "<1:1 hash>", "adlabels": [{"name": "img_main"}]}
     ],
     "bodies": [{"text": "<기본 텍스트>"}],
