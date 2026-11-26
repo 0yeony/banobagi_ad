@@ -27,7 +27,9 @@ flowchart LR
 무료 플랜은 연결 도구 수와 사용량이 부족해 지원 대상에서 뺐다.
 
 ## 빠른 시작
-1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 플러그인(또는 단독 스킬)을 설치한다.
+> GitHub가 처음이면 [docs/getting-started.md](docs/getting-started.md)부터 본다(초대 받기 → 내려받기 → 설치 → 확인). 슬라이드로 보려면 [onboarding/](onboarding/)의 PPTX.
+
+1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 `dist/`의 플러그인 또는 단독 스킬 zip을 설치한다.
 2. 시트의 `광고 세팅` 탭에 광고를 한 줄 적고, 확인(자동)이 `OK`가 되면 상태를 `등록 요청`으로 바꾼다.
 3. AI에게 **"시트 처리해줘"**. 만들 목록을 확인하고, 업로드 창에서 파일을 올린다.
 4. 광고 관리자에서 미리보기·타사 보고·카탈로그를 확인하고 **"켜줘"**.
@@ -41,6 +43,8 @@ flowchart LR
 | `sheet/` | `AI 작업 지침` 탭 사본, 탭별 머리글 템플릿, 시트 재구성 방법 |
 | `plugin/banobagi-meta-ads/` | Claude 플러그인 v0.3 (성과 보고·진단·변경 적용·소재 세팅·PPT·예약 점검·대시보드) |
 | `skill/meta-sheet-setup/` | 플러그인 없이 claude.ai에 올리는 단독 스킬 |
+| `dist/` | 바로 올릴 수 있는 압축 파일: `meta-sheet-setup-skill.zip`(claude.ai), `banobagi-meta-ads-plugin.zip`(데스크톱 앱) |
+| `onboarding/` | 신규 담당자용 온보딩 슬라이드(PPTX, 웹 원본, 캡처, PPTX 생성 스크립트) |
 | `legacy/csv-tool/` | 메타 토큰으로 직접 돌리는 파이썬 CSV 도구(예비, 현재 미사용) |
 
 ## 검증된 것 (2026-11-26, 실제 계정 테스트 광고 3개로 확인 후 삭제)
@@ -57,7 +61,6 @@ flowchart LR
 - 인증은 각자 AI 앱의 연결 도구 설정에서 한다. 저장소에 인증 정보를 넣지 않는다.
 
 ## 남은 일
-- 온보딩 슬라이드를 새 흐름(검수자 없음, 등록 요청 → 꺼진 광고 → 켜기)으로 다시 만들기
 - 다른 AI 유료 플랜에서 `AI 작업 지침` 탭으로 실제 동작 확인
 
 변경 이력: [CHANGELOG.md](CHANGELOG.md)

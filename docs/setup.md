@@ -15,8 +15,10 @@
 ## 3. 스킬 설치 (둘 중 하나)
 | 방식 | 언제 | 방법 |
 |---|---|---|
-| 플러그인 | Claude 데스크톱·Cowork에서 운영 전체를 쓸 때 | `plugin/banobagi-meta-ads` 폴더를 압축해 플러그인으로 설치 |
-| 단독 스킬 | claude.ai에서 시트 세팅만 쓸 때 | `skill/meta-sheet-setup` 폴더를 압축해 설정 → 스킬에 업로드 |
+| 플러그인 | Claude 데스크톱·Cowork에서 운영 전체를 쓸 때 | `dist/banobagi-meta-ads-plugin.zip`을 플러그인으로 설치 |
+| 단독 스킬 | claude.ai에서 시트 세팅만 쓸 때 | `dist/meta-sheet-setup-skill.zip`을 설정 → 스킬에 업로드 |
+
+처음이라면 [getting-started.md](getting-started.md)에 내려받는 법부터 단계별로 있다.
 
 플러그인에는 메타 쓰기 전 확인 창, 보관(ARCHIVED) 차단, 노출 위치가 빠진 타겟 수정 차단 훅이 들어 있다.
 
