@@ -1,0 +1,27 @@
+{
+  "description": "메타 광고 쓰기 안전장치: 쓰기 전 사용자 확인, 보관 처리 차단, 타겟 수정 시 노출 위치 누락 차단",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*__ads_(update_|activate_|duplicate_|create_|delete_|boost_|creative_(delete|update|upload|create)|catalog_.*(create|update|delete)|pixel_.*_(create|update|delete)|dataset_(create|update)|experiment_.*_(create|update)).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"메타 광고 계정 쓰기 작업입니다. 채팅에서 승인한 변경이 맞는지 확인하세요. 예약 실행 중이면 거부하세요.\"}}'",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__ads_update_entity",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "다음은 메타 광고 ads_update_entity 도구 호출 입력이다: $ARGUMENTS\n\n아래 규칙으로만 판단한다.\n1) fields 안의 status 값이 ARCHIVED이면 차단한다. reason: '보관 처리 금지 — 보관하면 API로 수정·삭제가 안 된다. 필요 없는 광고는 사용자 확인 후 DELETED로 삭제한다.'\n2) fields 안에 targeting이 있는데 publisher_platforms가 없으면 차단한다. reason: '타겟 수정은 전체 교체라 노출 위치(publisher_platforms 및 *_positions)를 빼면 자동 노출로 바뀐다. 기존 노출 위치·맞춤 타겟·Advantage+ 설정을 모두 포함해 다시 보낸다. 자동 노출이 의도라면 사용자 승인 후 광고 관리자에서 바꾼다.'\n3) 그 외는 허용한다.\n\n응답은 JSON 하나만: {\"ok\": true} 또는 {\"ok\": false, \"reason\": \"...\"}",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

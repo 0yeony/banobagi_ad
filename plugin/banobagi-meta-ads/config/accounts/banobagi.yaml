@@ -1,0 +1,48 @@
+# 계정층 설정 — 바노바기
+# 숫자·ID는 운영하면서 바뀐다. 스킬은 매번 다시 조회하고, 이 파일은 "참고 스냅샷"으로만 쓴다.
+# 다른 브랜드/계정을 붙일 때는 이 파일을 복사해 <brand>.yaml로 만들고 값만 바꾼다.
+
+brand: banobagi
+currency: KRW
+
+# 주 운영 계정 (협력광고 · 올리브영)
+account_id: "929908186158170"          # Collaborative Ads_Oliveyoung_banobagi
+page_id: "923662884381745"
+instagram_user_id: "17841402226227950" # banobagi.official
+catalog_id: "1428279345370260"
+product_set_all: "1304259428203000"    # All Products
+default_link: "https://oy.run/4pk7Cb3"
+default_cta: SHOP_NOW
+
+sets:
+  warm: { id: "120251825957130732", campaign: "120251789663410732", pixel: "871413669255235", audience: custom_only }
+  cold: { id: "120252679472210732", campaign: "120252220959890732", pixel: "1926423667616265", audience: lookalike_2pct_advantage_on }
+
+setup_sheet: "1us5ivg37BQibiKGhT8dljEhL7NuTdh1_6I_yOq5EzOk"   # 구글 시트: '광고 세팅', '새 세트', 'AI 작업 지침', '작업 기록' 탭 (11/26 개편)
+
+creative_defaults:
+  status: PAUSED
+  placements: { ig_feed_story_reels: "3:4", others: "1:1" }
+  advantage_plus: { catalog_product_set: all_products, others: off }
+
+naming:
+  campaign: "협력광고_B2B_CPA_<목표>_<제품>"
+  adset: "<MMDD~MMDD> <제품>_<타깃/구분>"
+  ad: "YYMMDD_스태틱_바노바기_CPA_<소재명>[_cold]"
+
+# 소재 판정 기준값 (references/metric-interpretation.md 신호등 절에서 사용)
+targets:
+  cpr_target: 35521            # 정상가 베스트 기준 구매당비용(원)
+  cpr_zero_purchase_cut: 70000 # 누적 광고비 이 이상인데 구매 0이면 중단 후보(목표 CPR 2배)
+  traffic_best_cpc_link: 147
+  traffic_avg_cpc_link: 323
+  traffic_cut_cpc_link: 650
+  winner_baseline: { ad: "밀착감-03", cpr: 35521, roas_pct: 41 }
+
+# 바노바기 기타 계정 (조회 전 ads_get_ad_accounts로 is_queryable 확인)
+other_accounts:
+  - { name: "바노바기(banobagi) 국내", id: "194350005779096" }
+  - { name: "바노바기 일본 BANOBAGI", id: "1251181848678777" }
+  - { name: "미국 바노바기 코스메틱", id: "631472274739098" }
+  - { name: "Collaborative Ads_29CM_banobagi", id: "1947405239148437" }
+  - { name: "Collaborative Ads_Musinsa_banobagi", id: "1417630146440145", note: "Ads MCP 롤아웃 대기" }

@@ -1,0 +1,20 @@
+# 인증·로컬 설정 (저장소에 넣지 않음)
+.env
+*.token
+legacy/csv-tool/config.ini
+legacy/csv-tool/output/
+
+# 패키징 결과물 (필요할 때 다시 만듦)
+*.zip
+*.plugin
+
+# 파이썬·OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 편집기
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+{
+  "name": "banobagi-meta-ads",
+  "version": "0.3.0",
+  "description": "메타 광고 운영 패키지. 성과 보고, 효율 진단, 승인 기반 변경 적용, 시트 기반 소재 세팅, 소재별 소진 PPT, 예약 점검, 실시간 대시보드를 팀 공통 원칙(공통층)과 계정 설정(계정층)으로 제공한다.",
+  "author": { "name": "banobagi growth" },
+  "keywords": ["meta-ads", "facebook-ads", "collaborative-ads", "banobagi", "performance-marketing"]
+}
