@@ -29,7 +29,7 @@ flowchart LR
 ## 빠른 시작
 > GitHub가 처음이면 [docs/getting-started.md](docs/getting-started.md)부터 본다(초대 받기 → 내려받기 → 설치 → 확인). 슬라이드로 보려면 [onboarding/](onboarding/)의 PPTX.
 
-1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 `dist/`의 플러그인 또는 단독 스킬 zip을 설치한다.
+1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 `dist/`의 플러그인 또는 단독 스킬 zip을 설치한다. 첫 대화는 [docs/opening-prompt.md](docs/opening-prompt.md)의 글을 붙여 넣어 시작한다.
 2. 시트의 `광고 세팅` 탭에 광고를 한 줄 적고, 확인(자동)이 `OK`가 되면 상태를 `등록 요청`으로 바꾼다.
 3. AI에게 **"시트 처리해줘"**. 만들 목록을 확인하고, 업로드 창에서 파일을 올린다.
 4. 광고 관리자에서 미리보기·타사 보고·카탈로그를 확인하고 **"켜줘"**.
@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | `docs/` | 설치, 업무 흐름, 시트 설명, 검증된 생성 방법 |
 | `sheet/` | `AI 작업 지침` 탭 사본, 탭별 머리글 템플릿, 시트 재구성 방법 |
-| `plugin/banobagi-meta-ads/` | Claude 플러그인 v0.3 (성과 보고·진단·변경 적용·소재 세팅·PPT·예약 점검·대시보드) |
+| `plugin/banobagi-meta-ads/` | Claude 플러그인 v0.9.1 (시작 안내·일일 보고·성과 보고·진단·변경 적용·소재 세팅·PPT·예약 점검·대시보드, 쓰기 안전장치 훅) |
 | `skill/meta-sheet-setup/` | 플러그인 없이 claude.ai에 올리는 단독 스킬 |
 | `dist/` | 바로 올릴 수 있는 압축 파일: `meta-sheet-setup-skill.zip`(claude.ai), `banobagi-meta-ads-plugin.zip`(데스크톱 앱) |
 | `onboarding/` | 신규 담당자용 온보딩 슬라이드(PPTX, 웹 원본, 캡처, PPTX 생성 스크립트) |

@@ -1,104 +1,116 @@
-# 설계도 — banobagi-meta-ads v0.3.0
+# 설계도 — banobagi-meta-ads v0.9.1
 
-## 1. 목표
-메타 광고 운영의 조회·분석·초안 작성·실행 준비를 Claude가 맡고, 사람은 판단과 승인만 한다. 팀원 누구나 같은 규칙·같은 결과물을 얻도록 규칙과 계정 설정을 플러그인 하나에 담는다.
+## 목표
+자연어로 바노바기 메타 광고의 세팅·운영·리뷰·분석을 한다. 원 담당자가 없어도, 광고 경험이 적은 사람도 같은 품질로.
 
-## 2. 전체 구조
+## 핵심 설계 결정
+1. **실계정 우선**: 캠페인 구조는 자주 바뀐다. ID를 외우지 않고 매번 운영 중 캠페인을 찾는다(references/live-discovery.md).
+2. **시트가 정본**: 계정·세트·예산·픽셀·소재 기본값·광고 세팅·변경 이력(작업 기록)은 구글 세팅 시트. 패키지 설정 파일에는 시트 위치와 판정 기준값만.
+3. **실측된 API 동작만 규칙으로**: 2026-11-23 실계정 조회로 확인한 것(references/metric-interpretation.md §1, mcp-notes.md).
+4. **3겹 안전장치**: 운영 원칙(승인 규칙) → 훅(쓰기 확인·위험 패턴 차단) → 앱 확인창.
 
+## 전체 구조
 ```mermaid
 flowchart TB
-  U[운영자] -->|요청·승인| S
-  subgraph P[플러그인 banobagi-meta-ads]
-    S[스킬 7개] --> R[공통 층 references]
-    S --> C[계정 층 config]
-    S -.조회 위임.-> A[meta-analyst 조회 전용]
-    H[훅: 쓰기 확인 / 보관·타겟 차단]
+  U[운영자] -->|말로 요청·승인| S
+  subgraph P[banobagi-meta-ads]
+    S[스킬 9개]
+    R[references 규칙]
+    C[config 시트 위치·기준값]
+    A[meta-analyst 조회 전용]
+    H[훅]
+    T[대시보드 템플릿]
   end
-  S -->|조회| M[(Meta Ads MCP)]
+  S --> R & C
+  S -.조회 위임.-> A
+  S -->|조회| M[(메타 광고)]
   A -->|조회| M
   S -->|승인된 쓰기| H --> M
-  S -->|세팅| G[(구글 시트·드라이브)]
-  S -->|보고서| O[PPT · 대시보드 · 채팅 보고]
+  S <-->|기준 읽기·결과 기록| G[(구글 세팅 시트)]
+  S --> O[리포트 · 대시보드 · PPT]
 ```
 
-## 3. 두 층
-| 층 | 위치 | 내용 | 바뀌는 빈도 |
-|---|---|---|---|
-| 공통 층 | `references/operating-principles.md` | 승인·생성·보고 원칙, 금지사항 | 드묾 |
-| 공통 층 | `references/metric-interpretation.md` | 구매·ROAS 조건부 규칙, 지표 해석, 진단 순서, 소재 신호등, 위너 3게이트, 가드레일 | 가끔 |
-| 공통 층 | `references/mcp-notes.md` | MCP 오류·함정, 초안 모드, 이미지 수집 | 가끔 |
-| 공통 층 | `references/copy-rules.md` | 카피·심의 규칙 | 가끔 |
-| 계정 층 | `config/accounts/banobagi.yaml` | 계정·페이지·카탈로그·세트·픽셀·링크·시트 ID, 소재 기본값, 네이밍, 판정 기준값 | 자주 |
-
-스킬은 실행할 때마다 계정을 다시 조회한다. config는 참고 스냅샷이다.
-
-## 4. 스킬 지도와 흐름
-
+## 스킬 흐름
 ```mermaid
 flowchart LR
-  R1[성과 보고] -->|문제 발견| D1[효율 진단]
-  D1 -->|변경안 + 승인 질문| AP{사용자 승인}
-  AP -->|승인| X[변경 적용]
-  X -->|추적| SC[예약 점검 D+2·D+7]
-  SC -->|조회 전용 보고| R1
-  ST[소재 세팅 PAUSED 생성] -->|검수 후 켜줘| X
-  PPT[소진 PPT]
-  DB[대시보드]
+  ST[meta-start 점검·오늘 할 일] --> DR[meta-daily-report]
+  DR -->|문제| DG[meta-efficiency-diagnosis]
+  DG -->|실행 목록 + 승인| AP[meta-apply-changes]
+  AP -->|시트 기록| SH[(세팅 시트)]
+  AP -->|추적| SC[meta-scheduled-check]
+  CS[meta-creative-setup] -->|PAUSED 등록 → 검수| AP
+  PR[meta-performance-report]
+  DB[meta-dashboard]
+  PPT[meta-spend-report-ppt]
 ```
 
-| 스킬 | 입력 | 산출물 | 쓰기 |
-|---|---|---|---|
-| meta-performance-report | 기간, 세트 | 결론·세트별 표·주의 | 없음 |
-| meta-efficiency-diagnosis | 지표, 기간 | 원인·근거 표·변경안 2~3개·승인 질문 | 없음 |
-| meta-apply-changes | 직전 승인안 | 변경 전/후 표·반영 확인 | 승인 후 |
-| meta-creative-setup | 폴더 경로 | 시트 행·PAUSED 광고·미리보기 링크 | 승인 후 |
-| meta-spend-report-ppt | 시작일, 종료일 | .pptx | 없음 |
-| meta-scheduled-check | 변경 내용 | 1회성 예약 2개 | 예약 생성만 |
-| meta-dashboard | 없음 | 실시간 대시보드 | 없음 |
+| 스킬 | 쓰기 | 역할 |
+|---|---|---|
+| meta-start | 없음 | 연결 점검, 운영 중 캠페인, 오늘 할 일 |
+| meta-daily-report | 없음 | 정본 일일 리포트 ①~⑤ |
+| meta-performance-report | 없음 | 맞춤 기간 성과 |
+| meta-efficiency-diagnosis | 없음 | 원인 진단, 소재 신호등, 변경안 |
+| meta-apply-changes | 승인 후 | 끄기·켜기·예산·타겟·삭제·이름 + 시트 기록 |
+| meta-creative-setup | 승인 후 | 시트 기반 소재 세팅(PAUSED) |
+| meta-spend-report-ppt | 없음 | 소재별 소진 PPT |
+| meta-scheduled-check | 예약 생성만 | 조회 전용 예약 |
+| meta-dashboard | 없음 | 실시간 대시보드 |
 
-## 5. 승인·안전장치 흐름
+## 데이터 규칙 요약
+- 구매 = 공유 항목 구매. 캠페인 레벨은 mixed → 세트 합산. 세트·광고 레벨에서 ROAS 계산.
+- 링크 클릭당 비용, 링크 CTR. 14일 이상 일별 추이. 당일분 제외, 7일 기여 지연.
+- 소재는 같은 세트 안에서만 비교. 프로모션·테스트 분리. 위너 3게이트(학습 상태는 사람 확인).
 
+## 승인·안전장치
 ```mermaid
 sequenceDiagram
   participant U as 운영자
-  participant C as Claude(스킬)
+  participant C as Claude
   participant H as 훅
-  participant M as Meta Ads
-  C->>M: 조회(상태·지표)
-  C->>U: 변경안(전→후, 효과, 위험)
-  U->>C: 승인
+  participant M as 메타
+  participant G as 시트
   C->>M: 대상 재조회
+  C->>U: 실행 목록 표(전→후, 영향)
+  U->>C: 승인
   C->>H: 쓰기 호출
-  H->>U: 확인 요청(ask)
-  H-->>C: ARCHIVED·노출위치 누락이면 차단
+  H-->>C: 위험 패턴이면 차단(이유 반환)
+  H->>U: 확인창
   U->>H: 허용
-  H->>M: 실행(초안이면 게시)
+  H->>M: 실행
   C->>M: 재조회로 반영 확인
+  C->>G: 작업 기록 탭에 기록
   C->>U: 변경 전/후 표
 ```
 
-안전장치는 3겹이다: ① 운영 원칙(스킬이 읽는 규칙), ② 훅(규칙만으로 지켜지지 않을 수 있는 쓰기·보관·타겟 실수 차단), ③ Claude 앱의 도구 권한 확인.
-
-## 6. 판정 로직 요약
-- 구매 = `results`(공유 상품 구매). 전환값(`result_values`)이 잡히면 ROAS 계산, 안 잡히면 구매·CPR만.
-- 링크 클릭당 비용은 `cost_per_link_click`. 판단은 14일 이상 일별. 3일 미만은 판정 보류.
-- 합계 악화 시 세트 지출 비중 → CPM → CTR → 특정 광고 순으로 원인 분리.
-- 소재는 같은 세트 안에서만 비교. 프로모션 소재는 별도 트랙. 위너는 7일·러닝·10~15건 3게이트.
-
-## 7. 파일 구조
+## 파일 구조
 ```
 banobagi-meta-ads/
 ├── .claude-plugin/plugin.json
-├── README.md · CONNECTORS.md
-├── config/accounts/banobagi.yaml
-├── references/ operating-principles · metric-interpretation · mcp-notes · copy-rules
-├── skills/ meta-performance-report · meta-efficiency-diagnosis · meta-apply-changes
-│           meta-creative-setup · meta-spend-report-ppt · meta-scheduled-check · meta-dashboard
-├── agents/meta-analyst.md
-├── hooks/hooks.json
-└── docs/ ARCHITECTURE.md · HANDOVER.md
+├── README.md · CONNECTORS.md · CHANGELOG.md
+├── config/accounts/banobagi.yaml        시트 위치·판정 기준값
+├── references/                          운영 원칙·실계정 찾기·지표 해석·MCP 주의·시트 사용법·검수·용어집·카피·리포트 형식·견본
+├── skills/                              9개
+├── agents/meta-analyst.md               조회 전용
+├── hooks/hooks.json                     쓰기 확인·위험 패턴 차단
+├── assets/dashboard-template.html       실시간 대시보드
+└── docs/                                설계도·인수인계서·인수 테스트
 ```
 
-## 8. 확장
-- 새 브랜드·계정: `config/accounts/<brand>.yaml`을 복사해 값만 바꾼다. 스킬은 config를 기준으로 계정을 고른다.
-- 전환 영상 기획(storyboard)은 성격이 달라 별도 플러그인으로 분리 권장.
+## 새 광고 등록 (초안 모드)
+```mermaid
+sequenceDiagram
+  participant C as Claude
+  participant M as 메타(초안)
+  participant L as 메타(실계정)
+  C->>M: 광고 생성 → DRAFT
+  C->>M: 초안 상태 PAUSED 저장 · 확인
+  C->>L: 이번 광고만 게시(publish_as_active=false)
+  C->>L: 재조회 → PAUSED 확인(ACTIVE면 즉시 단독 끄기)
+  Note over C,L: 사람 검수(광고 관리자) → "켜줘" → publish_as_active=true
+```
+
+## 알려진 한계
+- 훅의 규칙 검사는 프롬프트 훅(LLM 판정)이라 100% 결정적이지 않다. 확인창(ask)이 앞단에 있고, 예약 실행은 `scheduled_task_run`·조회 전용 문구·확인창 3중으로 막는다. 실기기 동작은 인수 테스트 C-1·C-8·C-10으로 확인한다.
+- 초안 상태 PAUSED 저장이 게시 때 지켜지는지는 도구 설명 기반이다 → 캠페인이 꺼진 상태에서 C-9로 먼저 확인한다.
+- 학습 상태, 픽셀 지정, 노출 위치별 이미지 소재의 카탈로그 설정은 API로 안 된다 → 광고 관리자.
+- 한글 이름 변경이 깨질 수 있다 → 재조회, 실패 시 광고 관리자.

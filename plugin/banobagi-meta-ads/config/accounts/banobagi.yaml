@@ -1,46 +1,67 @@
-# 계정층 설정 — 바노바기
-# 숫자·ID는 운영하면서 바뀐다. 스킬은 매번 다시 조회하고, 이 파일은 "참고 스냅샷"으로만 쓴다.
-# 다른 브랜드/계정을 붙일 때는 이 파일을 복사해 <brand>.yaml로 만들고 값만 바꾼다.
+# 바노바기 계정층 — 부트스트랩 설정
+# 계정·세트·예산·픽셀·소재 기본값의 정본은 구글 세팅 시트다(setup_sheet).
+# 이 파일에는 시트를 찾기 위한 값과 판정 기준값(규칙)만 둔다.
+# 실제 캠페인·세트는 스킬이 매번 실계정을 조회해 찾는다(references/live-discovery.md).
 
 brand: banobagi
-currency: KRW
+timezone: Asia/Seoul
+currency: KRW            # 원 단위 정수. 예산에 100을 곱하지 않는다.
 
-# 주 운영 계정 (협력광고 · 올리브영)
-account_id: "929908186158170"          # Collaborative Ads_Oliveyoung_banobagi
-page_id: "923662884381745"
-instagram_user_id: "17841402226227950" # banobagi.official
-catalog_id: "1428279345370260"
-product_set_all: "1304259428203000"    # All Products
-default_link: "https://oy.run/4pk7Cb3"
-default_cta: SHOP_NOW
+primary_account_id: "929908186158170"   # Collaborative Ads_Oliveyoung_banobagi
 
-sets:
-  warm: { id: "120251825957130732", campaign: "120251789663410732", pixel: "871413669255235", audience: custom_only }
-  cold: { id: "120252679472210732", campaign: "120252220959890732", pixel: "1926423667616265", audience: lookalike_2pct_advantage_on }
+setup_sheet:
+  id: "1us5ivg37BQibiKGhT8dljEhL7NuTdh1_6I_yOq5EzOk"   # 바노바기 메타 광고 세팅 시트
+  tabs:   # 2026-11-24 개편 구조 (references/sheet-guide.md)
+    reference: "기준값"        # 계정·상품 세트·세트 표(세트 ID, 캠페인 ID, 픽셀, 링크 방식, 하루 예산, 예산 위치, 상태)
+    defaults: "기본 세팅값"    # 신규 소재 기본 세팅값(이미지 비율 1:1 + 세로 4:5·9:16, 문구 구조, 링크, CTA, 카탈로그·어드밴티지+, URL 매개변수, 이름 규칙)
+    ads: "광고 세팅"           # 광고 한 개 = 한 줄(A–V). 상태 '등록 요청' & 확인(자동) 'OK'면 처리
+    new_sets: "새 세트"        # cold·warm을 바탕으로 새 세트를 만들 때(A–Q)
+    log: "작업 기록"           # 메타에 반영한 모든 일(변경 이력 장부)
+    guide: "AI 작업 지침"      # AI 작업 순서의 정본
+    events: "행사 캘린더"      # 없으면 '행사 일정 미등록'으로 경고만 한다
+    archived: ["소재 목록(보관)", "세팅 요청(보관)"]   # 11/24 이전 기록. 읽기만
 
-setup_sheet: "1us5ivg37BQibiKGhT8dljEhL7NuTdh1_6I_yOq5EzOk"   # 구글 시트: '광고 세팅', '새 세트', 'AI 작업 지침', '작업 기록' 탭 (11/26 개편)
+# 판정 기준값 (원 담당자 운영 기준, 에이전시 웨비나 기반)
+thresholds:
+  target_cpr: 35521              # 정상가 베스트 기준 구매당 비용(원)
+  zero_purchase_cut: 70000       # 광고 생성 이후 누적 광고비 이 이상 & 누적 구매 0 → 중단 후보(목표 CPR의 2배)
+  roas_pct: { scale_up: 200, keep: 180, watch: 100, stop: 40 }
+  link_ctr_stop_pct: 0.5         # 링크 CTR(website_ctr) 지속 미만 → 중단 후보
+  attribution_days: 7            # 공유 항목 구매 기여창
+  min_days_for_judgement: 3      # 3일 미만 데이터는 판정 보류
+  winner: { min_days: 7, min_purchases: 10 }
+  winner_baseline: { ad: "밀착감-03", cpr: 35521, roas_pct: 41 }
+  scale_step_pct: 20             # 증액·감액 단위
 
-creative_defaults:
-  status: PAUSED
-  placements: { ig_feed_story_reels: "4:5", others: "1:1" }
-  advantage_plus: { catalog_product_set: all_products, others: off }
+traffic:
+  method: relative               # 최근 7일 계정 평균 결과당 비용을 매번 계산해 기준선으로
+  replace_multiple: 2            # 평균의 2배 이상 & CTR 저조 3일+ → 교체 후보
 
 naming:
-  campaign: "협력광고_B2B_CPA_<목표>_<제품>"
-  adset: "<MMDD~MMDD> <제품>_<타깃/구분>"
-  ad: "YYMMDD_스태틱_바노바기_CPA_<소재명>[_cold]"
+  promo_keywords: ["오특", "오늘의특가"]          # 광고 이름에 있으면 프로모션 트랙으로 분리
+  test_keywords: ["pre-test", "test", "Test"]    # 캠페인 이름에 있으면 테스트 트랙
+  retired_prefixes: ["DEL_", "del-", "del_"]     # 종료된 캠페인·세트·광고(무시)
+  cold_suffix: "_cold"                            # 같은 소재의 cold 세트 사본
 
-# 소재 판정 기준값 (references/metric-interpretation.md 신호등 절에서 사용)
-targets:
-  cpr_target: 35521            # 정상가 베스트 기준 구매당비용(원)
-  cpr_zero_purchase_cut: 70000 # 누적 광고비 이 이상인데 구매 0이면 중단 후보(목표 CPR 2배)
-  traffic_best_cpc_link: 147
-  traffic_avg_cpc_link: 323
-  traffic_cut_cpc_link: 650
-  winner_baseline: { ad: "밀착감-03", cpr: 35521, roas_pct: 41 }
+guardrails:
+  creatives_per_set: { min: 3, max: 5, replenish_below: 5 }   # 원 담당자 기준: 3~5개 유지, 끈 뒤 5개 미만이면 신규 1~2개 보충
+  no_frequent_toggle_before_big_sale_weeks: [4, 6]
+  budget_reconfirm_multiple: 2          # 하루 예산을 현재의 2배 넘게 올리면 금액을 다시 입력받는다(원 담당자 결정 2026-11-23)
+  budget_typo_block_daily_krw: 2000000  # 하루 200만 원 초과는 오타로 보고 훅이 차단
+  budget_typo_block_lifetime_krw: 60000000
 
-# 바노바기 기타 계정 (조회 전 ads_get_ad_accounts로 is_queryable 확인)
-other_accounts:
+scope:   # 원 담당자 결정 2026-11-23
+  change_and_judge_accounts: ["929908186158170"]   # 변경·신호등 판정은 올리브영 협력광고 계정만
+  report_only: true                                # other_accounts는 조회·리포트만(신호등·변경 제안 없음)
+
+operating_policy: |   # meta-start가 첫 화면에 보여 준다. 최신 상태는 시트 '작업 기록'과 실계정 조회가 정본(2026-12-07 갱신)
+  11/20경 전체 정지 → 11/28~12/5 올영세일(cold·warm) 운영 → 12/7~12/31 warm 세트만 총 200만 원(VAT 포함, 하루 72,700원) 운영 중, cold는 꺼 둠.
+  올영세일 소재(이미지에 행사 날짜·가격이 있는 것)는 행사 뒤 쓰지 않는다. 그 이후 구조·예산은 담당자가 정한다(references/restart-guide.md).
+
+rule_approvals:   # 원 담당자 승인 기록
+  - { rule: "CPR 목표 이하 소재 보호(ROAS가 낮아도 줄이거나 끄자고 하지 않음)", approved: "2026-11-23", by: "원 담당자" }
+
+other_accounts:   # 조회·리포트만. 통화가 다를 수 있으니 응답의 unit을 그대로 표시한다(미국 USD 등). 조회 전 is_queryable 확인.
   - { name: "바노바기(banobagi) 국내", id: "194350005779096" }
   - { name: "바노바기 일본 BANOBAGI", id: "1251181848678777" }
   - { name: "미국 바노바기 코스메틱", id: "631472274739098" }

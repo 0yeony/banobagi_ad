@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바노바기 메타 광고 실시간 대시보드</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--muted:#6b7585;--line:#e7eaee;--green:#1a7f4b;--green-bg:#e7f6ee;--yellow:#946200;--yellow-bg:#fdf4e3;--orange:#b0520a;--orange-bg:#fbeede;--red:#b42318;--red-bg:#fbe9e8;--blue:#2f6fed;--blue-bg:#eaf1fe;--purple:#6d4bd0;--purple-bg:#efe8fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+.status{font-size:11px;color:var(--muted)}
+.banner{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600}
+.warn{background:var(--yellow-bg);color:var(--yellow);padding:8px 12px;border-radius:8px;margin:6px 0;font-size:12px}
+.err{background:var(--red-bg);color:var(--red);padding:12px;border-radius:10px;margin:10px 0;white-space:pre-wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{margin:0 0 2px;font-size:13px}
+.m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.m div{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:7px}
+.m .l{font-size:10.5px;color:var(--muted)}
+.m .v{font-size:16px;font-weight:700}
+.tag{font-size:10px;font-weight:700;padding:1px 7px;border-radius:12px;margin-right:4px}
+.t-conv{background:var(--purple-bg);color:var(--purple)}.t-traf{background:var(--blue-bg);color:var(--blue)}.t-test{background:var(--yellow-bg);color:var(--yellow)}.t-etc{background:#eef0f3;color:var(--muted)}
+h2{font-size:15px;margin:20px 0 8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#fafbfc;font-size:10.5px;color:var(--muted);font-weight:600}
+td.l,th.l{text-align:left}
+tr.set{background:#fbfcfe;font-weight:600;cursor:pointer}
+tr.ad td.l{padding-left:26px}
+tr.hide{display:none}
+.bar{display:inline-block;height:8px;background:var(--blue);border-radius:4px;vertical-align:middle;margin-left:6px}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px}
+.s-up,.s-keep{background:var(--green-bg);color:var(--green)}.s-watch{background:var(--yellow-bg);color:var(--yellow)}.s-cut{background:var(--orange-bg);color:var(--orange)}.s-stop{background:var(--red-bg);color:var(--red)}.s-promo{background:var(--purple-bg);color:var(--purple)}.s-na{background:#eef0f3;color:var(--muted)}
+.st-on{color:var(--green);font-weight:700}.st-off{color:var(--muted)}
+.note{white-space:normal;text-align:left;max-width:260px;color:var(--muted);font-size:11px}
+.foot{color:var(--muted);font-size:11px;margin-top:16px;line-height:1.7}
+.loading{padding:30px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>바노바기 메타 광고 실시간 대시보드</h1>
+      <div class="sub">계정 <span id="acct"></span> · 열 때마다 실계정 조회 · 운영 중 캠페인 자동 발견 · ROAS = 전환값 ÷ 광고비</div>
+    </div>
+    <div>
+      <select id="range">
+        <option value="yesterday">어제</option>
+        <option value="last_7d" selected>최근 7일</option>
+        <option value="last_14d">최근 14일</option>
+        <option value="last_30d">최근 30일</option>
+        <option value="this_month">이번 달</option>
+        <option value="last_month">지난 달</option>
+      </select>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+  <div id="msgs"></div>
+  <div id="banner"></div>
+  <div id="cards" class="cards"><div class="loading">불러오는 중…</div></div>
+  <h2>세트 → 광고 (세트 행을 누르면 광고가 펼쳐집니다)</h2>
+  <div class="tw"><table>
+    <thead><tr><th class="l">세트 / 광고</th><th>상태</th><th>광고비</th><th>비중</th><th>구매</th><th>CPR</th><th>전환값</th><th>ROAS</th><th>링크 클릭당</th><th>링크 CTR</th><th>CPM</th><th>신호</th><th class="l">메모</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+// ===== 설치 시 바꾸는 값 (meta-dashboard 스킬이 채움) =====
+const TOOL = '__ADS_TOOL__';
+const ACCOUNT = '__ACCOUNT_ID__';
+// ===== 판정 기준값 (config/accounts/banobagi.yaml thresholds와 같게) =====
+const TH = { targetCpr: 35521, zeroCut: 70000, roasUp: 200, roasKeep: 180, roasWatch: 100, roasStop: 40, linkCtrStop: 0.5, newDays: 7 };
+const RETIRED = [/^DEL_/, /^del[-_]/];
+const TEST = /pre-test|(^|[_\-\s])test/i;
+const PROMO = /오특|오늘의특가/;
+const CCID = Array.from({length:20},()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*62)]).join('');
+let CUR='₩'; let TRUNC=false; let YDAY=false;
+
+// ===== 파싱: 2026-06 이전 문자열 형식과 이후 객체 형식 모두 =====
+function toNum(s){ if(s==null) return 0; if(typeof s==='number') return s; const t=String(s); if(/not available/i.test(t)) return 0; const v=parseFloat(t.replace(/[^0-9.\-]/g,'')); return isFinite(v)?v:0; }
+function money(v){ if(v==null) return 0; if(typeof v==='object' && !Array.isArray(v)){ if(v.unit&&v.unit!=='KRW') CUR=v.unit+' '; return toNum(v.value);} return toNum(v); }
+function pctv(v){ if(v==null) return null; if(typeof v==='object') return toNum(v.value); const t=String(v); if(/not available/i.test(t)) return null; return toNum(t); }
+// 결과: {n, ind, ok}  ok=false → 이 레벨에서 측정 불가(mixed 등)
+function result(r){
+  if(r==null) return {n:0,ind:null,ok:false};
+  if(Array.isArray(r)){ if(!r.length) return {n:0,ind:null,ok:false}; return result(r[0]); }
+  if(typeof r==='string'){ if(/not available/i.test(r)) return {n:0,ind:null,ok:false}; const m=r.match(/^([\d,\.₩\s]+)/); return {n:toNum(m?m[1]:r),ind:'legacy',ok:true}; }
+  if(typeof r==='object'){
+    const ind=r.indicator||null;
+    if(ind==='mixed') return {n:0,ind:'mixed',ok:false};
+    if(Array.isArray(r.values)) return {n:r.values.length?toNum(r.values[0].value):0,ind,ok:true};
+    if('value' in r){ if(/not available/i.test(String(r.value))) return {n:0,ind,ok:!!ind}; return {n:toNum(r.value),ind,ok:true}; }
+  }
+  return {n:0,ind:null,ok:false};
+}
+function parseEntities(payload){
+  let d=payload; if(typeof d==='string') d=JSON.parse(d);
+  let arr=d.ad_entities; if(typeof arr==='string') arr=JSON.parse(arr);
+  if(!Array.isArray(arr)) throw new Error('ad_entities 형식이 예상과 다릅니다');
+  const cur=d.pagination&&d.pagination.next_cursor?d.pagination.next_cursor:null;
+  return {arr,cur};
+}
+async function call(args){
+  const r=await window.cowork.callMcpTool(TOOL,args);
+  if(r&&r.isError) throw new Error((r.content&&r.content[0]&&r.content[0].text)||'도구 오류');
+  const p=r.structuredContent!=null?r.structuredContent:JSON.parse(r.content[0].text);
+  return parseEntities(p);
+}
+async function callAll(args){ // 페이지 끝까지
+  let out=[]; let cur=null; let guard=0;
+  do{ const a=Object.assign({},args); if(cur) a.cursor=cur; const {arr,cur:next}=await call(a); out=out.concat(arr); cur=next; guard++; }while(cur&&guard<25);
+  if(cur) TRUNC=true;
+  return out;
+}
+const fmtW=n=>CUR+Math.round(n).toLocaleString('ko-KR');
+const fmtP=n=>n==null?'—':(Math.round(n*10)/10).toLocaleString('ko-KR')+'%';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function signal(a){
+  if(PROMO.test(a.name)) return {k:'promo',t:'🎁 프로모션',d:'가격 혜택 소재 — 평상시 판정과 분리'};
+  if(a.spend<1000) return {k:'na',t:'—',d:'광고비 적음'};
+  if(!a.res.ok) return {k:'na',t:'측정 불가',d:'이 레벨에서 구매 측정 안 됨'};
+  if(YDAY) return {k:'na',t:'판정 보류',d:'하루 데이터로는 판정하지 않음(3일 이상 기간을 고르세요)'};
+  const isNew=a.ageDays==null || a.ageDays<TH.newDays; const ageNote=a.ageDays==null?' (생성일 확인 필요)':'';
+  const roas=a.spend>0?a.val/a.spend*100:0;
+  const life=a.life||{spend:a.spend,n:a.res.n}; const zeroLife=life.n===0;
+  if(a.res.n===0 && !zeroLife){ return {k:'watch',t:'🟡 관찰',d:'선택 기간 구매 0 · 누적 구매 '+life.n+'건(누적 '+fmtW(life.spend)+')'+ageNote}; }
+  if(a.res.n===0){
+    a={...a,spend:Math.max(a.spend,life.spend)};
+    if(a.spend>=TH.zeroCut) return {k:'stop',t:isNew?'🔴 후보(D+7 전)':'🔴 중단 후보',d:'누적 '+fmtW(a.spend)+'·누적 구매 0'+ageNote+(isNew?' — 기여 지연 주의, D+7 이후 끄기 권장':' — 끄기 제안 대상')};
+    const left=TH.zeroCut-a.spend; return {k:'watch',t:'🟡 관찰',d:'누적 구매 0 — 광고비 '+fmtW(left)+' 더 쓰면 중단 후보'+ageNote};
+  }
+  const cpr=a.spend/a.res.n; const cprGood=cpr<=TH.targetCpr; const cprNote=' · CPR '+fmtW(cpr)+(cprGood?' (목표 이하)':'');
+  if(a.ctr!=null && a.ctr>0 && a.ctr<TH.linkCtrStop && !cprGood) return {k:'stop',t:'🔴 중단 후보',d:'링크 CTR '+fmtP(a.ctr)+' (0.5% 미만)'+cprNote};
+  if(a.vok===false) return {k:'na',t:'전환값 측정 불가',d:'구매 '+a.res.n+'건, 전환값이 안 잡혀 ROAS 판정 보류'+cprNote};
+  if(isNew) return {k:'watch',t:'🟡 관찰(신규)',d:(a.ageDays==null?'생성일 확인 필요':'생성 '+a.ageDays+'일')+' — D+7부터 ROAS 판단'};
+  // 구매가 나오는 소재 보호: CPR이 목표 이하이면 ROAS가 낮아도 줄이거나 끄자고 하지 않는다(설계안 §3·§11)
+  if(cprGood && roas<TH.roasKeep) return {k:'watch',t:'🟡 유지·관찰',d:'ROAS '+fmtP(roas)+cprNote+' — 구매가 나오는 소재라 줄이지 않음'};
+  if(roas<TH.roasStop) return {k:'stop',t:'🔴 중단 후보',d:'ROAS '+fmtP(roas)+' (40% 미만)'+cprNote};
+  if(roas<TH.roasWatch) return {k:'cut',t:'🟠 감액·교체 후보',d:'ROAS '+fmtP(roas)+' (손익선 미만)'+cprNote};
+  if(roas<TH.roasKeep) return {k:'watch',t:'🟡 관찰',d:'ROAS '+fmtP(roas)};
+  if(roas<TH.roasUp) return {k:'keep',t:'🟢 유지',d:'ROAS '+fmtP(roas)};
+  return {k:'up',t:'🟢 증액 후보',d:'ROAS '+fmtP(roas)+' — 3일 연속인지 일일 리포트로 확인'};
+}
+
+const CAMP_F=['id','name','effective_status','objective','amount_spent'];
+const SET_F=['id','name','campaign_id','effective_status','optimization_goal','daily_budget','amount_spent','results','result_values','cost_per_link_click','website_ctr','cpm','frequency'];
+const AD_F=['id','name','adset_id','campaign_id','effective_status','created_time','amount_spent','results','result_values','cost_per_link_click','website_ctr','cpm'];
+
+async function load(){
+  const preset=document.getElementById('range').value;
+  const st=document.getElementById('status'); st.textContent='불러오는 중…';
+  document.getElementById('msgs').innerHTML=''; document.getElementById('banner').innerHTML='';
+  document.getElementById('cards').innerHTML='<div class="loading">불러오는 중…</div>'; document.getElementById('tbody').innerHTML='';
+  CUR='₩'; TRUNC=false; YDAY=(preset==='yesterday');
+  const base={ad_account_id:ACCOUNT,date_preset:preset,client_conversation_id:CCID,scheduled_task_run:false,include_additional_context:false,reporting_purpose:['metric_lookup']};
+  try{
+    // 1) 캠페인 발견
+    const camps=(await callAll(Object.assign({},base,{level:'campaign',fields:CAMP_F,limit:100})))
+      .filter(c=>!RETIRED.some(re=>re.test(c.name||'')))
+      .map(c=>({id:c.id,name:c.name,status:c.effective_status||'',obj:c.objective||'',spend:money(c.amount_spent)}))
+      .filter(c=>/ACTIVE/.test(c.status)||c.spend>0);
+    if(!camps.length){ document.getElementById('cards').innerHTML='<div class="card">선택한 기간에 운영 중이거나 광고비를 쓴 캠페인이 없습니다. 기간을 늘려 보세요(최근 30일·지난 달).</div>'; st.textContent='업데이트 '+new Date().toLocaleString('ko-KR'); return; }
+    camps.forEach(c=>{ c.role=TEST.test(c.name)?'test':/SALES/.test(c.obj)?'conv':/TRAFFIC/.test(c.obj)?'traf':'etc'; });
+    const ids=camps.map(c=>c.id);
+    // 2) 세트 (캠페인 레벨은 구매가 mixed로 오므로 세트에서 합산)
+    const sets=(await callAll(Object.assign({},base,{level:'adset',fields:SET_F,limit:200,filtering:[{field:'campaign.id',operator:'IN',value:ids}]})))
+      .map(s=>({id:s.id,name:s.name,cid:s.campaign_id,status:s.effective_status||'',budget:money(s.daily_budget),spend:money(s.amount_spent),res:result(s.results),vres:result(s.result_values),cpc:money(s.cost_per_link_click),ctr:pctv(s.website_ctr),cpm:money(s.cpm),freq:toNum(s.frequency)}));
+    // 3) 광고 (페이지 끝까지)
+    const now=Date.now();
+    const ads=(await callAll(Object.assign({},base,{level:'ad',fields:AD_F,limit:200,filtering:[{field:'campaign.id',operator:'IN',value:ids}]})))
+      .map(a=>{ const ct=a.created_time?Date.parse(a.created_time):NaN; const vr=result(a.result_values); return {id:a.id,name:a.name||'',sid:a.adset_id,status:a.effective_status||'',ageDays:isFinite(ct)?Math.floor((now-ct)/864e5):null,spend:money(a.amount_spent),res:result(a.results),val:vr.n,vok:vr.ok,cpc:money(a.cost_per_link_click),ctr:pctv(a.website_ctr),cpm:money(a.cpm)}; })
+      .filter(a=>!RETIRED.some(re=>re.test(a.name)));
+    // 4) 누적(생성 이후) 광고비·구매 — 70,000원·구매 0 규칙은 누적으로 판정
+    try{ const lifeArgs=Object.assign({},base,{date_preset:'maximum',level:'ad',fields:['id','amount_spent','results'],limit:200,filtering:[{field:'campaign.id',operator:'IN',value:ids},{field:'amount_spent',operator:'GREATER_THAN',value:['0']}]});
+      const life=await callAll(lifeArgs); const lm={}; life.forEach(x=>{ lm[x.id]={spend:money(x.amount_spent),n:result(x.results).n}; }); ads.forEach(a=>{ if(lm[a.id]) a.life=lm[a.id]; });
+    }catch(e){ console.warn('lifetime fetch failed',e); }
+    render(camps,sets,ads,preset);
+    st.textContent='업데이트 '+new Date().toLocaleString('ko-KR');
+  }catch(e){
+    st.textContent='';
+    document.getElementById('cards').innerHTML='';
+    document.getElementById('msgs').innerHTML='<div class="err">데이터를 불러오지 못했습니다.\n'+esc(e.message||e)+'\n\n확인: ① 메타 광고 연결 ② 계정 권한 ③ Claude에게 "대시보드 고쳐줘"</div>';
+    console.error(e);
+  }
+}
+
+function render(camps,sets,ads,preset){
+  const msgs=[];
+  // 캠페인 합계 = 세트 합산
+  camps.forEach(c=>{
+    const ss=sets.filter(s=>s.cid===c.id);
+    c.sets=ss; c.pur=0; c.val=0; c.measured=ss.some(s=>s.res.ok); const inds=new Set();
+    ss.forEach(s=>{ if(s.res.ok){ c.pur+=s.res.n; c.val+=s.vres.n; if(s.res.ind && s.spend>0) inds.add(s.res.ind.replace(/^catalog_segment_actions:/,'')); } });
+    c.setSpend=ss.reduce((a,s)=>a+s.spend,0);
+    if(inds.size>1) msgs.push(c.name+': 세트마다 구매 지표가 다릅니다('+[...inds].join(', ')+'). 합계는 참고용입니다.');
+    if(Math.abs(c.setSpend-c.spend)>100) msgs.push(c.name+': 세트 광고비 합계와 캠페인 광고비가 '+fmtW(Math.abs(c.setSpend-c.spend))+' 다릅니다.');
+  });
+  // 진단 배너
+  const conv=camps.filter(c=>c.role==='conv'&&c.measured);
+  const cs=conv.reduce((a,c)=>a+c.spend,0), cv=conv.reduce((a,c)=>a+c.val,0), cp=conv.reduce((a,c)=>a+c.pur,0);
+  const b=document.getElementById('banner');
+  if(conv.length&&cs>0){ const r=cv/cs*100; const bg=r>=100?'var(--green-bg)':r>=40?'var(--yellow-bg)':'var(--red-bg)'; const fg=r>=100?'var(--green)':r>=40?'var(--yellow)':'var(--red)';
+    b.innerHTML='<div class="banner" style="background:'+bg+';color:'+fg+'">전환 ROAS '+fmtP(r)+' — '+(r>=100?'손익선(100%) 이상':r>=40?'손익선 미만, 중단선(40%) 위':'중단선(40%) 미만')+' · 구매 '+cp+'건 · CPR '+(cp?fmtW(cs/cp):'—')+' (목표 '+fmtW(TH.targetCpr)+')</div>'; }
+  // 카드
+  const roleTag={conv:'<span class="tag t-conv">전환</span>',traf:'<span class="tag t-traf">트래픽</span>',test:'<span class="tag t-test">테스트</span>',etc:'<span class="tag t-etc">기타</span>'};
+  document.getElementById('cards').innerHTML=camps.map(c=>{
+    const roas=c.measured&&c.spend>0?c.val/c.spend*100:null;
+    return '<div class="card"><h3>'+roleTag[c.role]+esc(c.name)+'</h3><div class="sub">'+(/ACTIVE/.test(c.status)?'<span class="st-on">운영 중</span>':'<span class="st-off">'+esc(c.status)+'</span>')+' · ID '+esc(c.id)+'</div><div class="m">'+
+      '<div><div class="l">광고비</div><div class="v">'+fmtW(c.spend)+'</div></div>'+
+      '<div><div class="l">구매</div><div class="v">'+(c.measured?c.pur:'—')+'</div></div>'+
+      '<div><div class="l">ROAS</div><div class="v">'+fmtP(roas)+'</div></div>'+
+      '<div><div class="l">CPR</div><div class="v">'+(c.measured&&c.pur?fmtW(c.spend/c.pur):'—')+'</div></div>'+
+      '<div><div class="l">전환값</div><div class="v">'+(c.measured?fmtW(c.val):'—')+'</div></div>'+
+      '<div><div class="l">세트 수</div><div class="v">'+c.sets.length+'</div></div></div></div>';
+  }).join('');
+  // 표
+  const tb=document.getElementById('tbody'); tb.innerHTML='';
+  const totalSpend=sets.reduce((a,s)=>a+s.spend,0)||1;
+  camps.forEach(c=>{ c.sets.slice().sort((x,y)=>y.spend-x.spend).forEach((s,i)=>{
+    const sid='g'+s.id; const roas=s.res.ok&&s.spend>0?s.vres.n/s.spend*100:null;
+    const tr=document.createElement('tr'); tr.className='set';
+    const share=s.spend/totalSpend*100;
+    tr.innerHTML='<td class="l">▸ '+esc(s.name)+' <span class="sub">('+esc(c.name)+')</span></td><td class="'+(/ACTIVE/.test(s.status)?'st-on':'st-off')+'">'+(/ACTIVE/.test(s.status)?'ON':'OFF')+'</td><td>'+fmtW(s.spend)+'</td><td>'+fmtP(share)+'<span class="bar" style="width:'+Math.max(2,share*0.6)+'px"></span></td><td>'+(s.res.ok?s.res.n:'—')+'</td><td>'+(s.res.ok&&s.res.n?fmtW(s.spend/s.res.n):'—')+'</td><td>'+(s.res.ok?fmtW(s.vres.n):'—')+'</td><td>'+fmtP(roas)+'</td><td>'+(s.cpc?fmtW(s.cpc):'—')+'</td><td>'+fmtP(s.ctr)+'</td><td>'+(s.cpm?fmtW(s.cpm):'—')+'</td><td></td><td class="note">빈도 '+(Math.round(s.freq*10)/10)+(s.budget?' · 하루 예산 '+fmtW(s.budget):'')+'</td>';
+    tb.appendChild(tr);
+    const rows=ads.filter(a=>a.sid===s.id&&a.spend>0).sort((x,y)=>y.spend-x.spend).map(a=>{
+      const sg=signal(a); const r=document.createElement('tr'); r.className='ad hide'; r.dataset.g=sid;
+      const roas=a.res.ok&&a.spend>0?a.val/a.spend*100:null;
+      const short=a.name.replace(/^위닝_/,'').replace(/^[\d~]+_[^_]+_바노바기_[A-Za-z0-9]+_/,'');
+      r.innerHTML='<td class="l">↳ '+esc(short)+(a.ageDays!=null?' <span class="sub">('+a.ageDays+'일)</span>':'')+'</td><td class="'+(/ACTIVE/.test(a.status)?'st-on':'st-off')+'">'+(/ACTIVE/.test(a.status)?'ON':'OFF')+'</td><td>'+fmtW(a.spend)+'</td><td></td><td>'+(a.res.ok?a.res.n:'—')+'</td><td>'+(a.res.ok&&a.res.n?fmtW(a.spend/a.res.n):'—')+'</td><td>'+(a.res.ok?fmtW(a.val):'—')+'</td><td>'+fmtP(roas)+'</td><td>'+(a.cpc?fmtW(a.cpc):'—')+'</td><td>'+fmtP(a.ctr)+'</td><td>'+(a.cpm?fmtW(a.cpm):'—')+'</td><td><span class="pill s-'+sg.k+'">'+sg.t+'</span></td><td class="note">'+esc(sg.d)+'</td>';
+      tb.appendChild(r); return r; });
+    tr.addEventListener('click',()=>{ const open=tr.dataset.open==='1'; tr.dataset.open=open?'0':'1'; tr.firstChild.innerHTML=tr.firstChild.innerHTML.replace(open?'▾':'▸',open?'▸':'▾'); rows.forEach(r=>r.classList.toggle('hide',open)); });
+    if(i===0&&c===camps[0]) tr.click();
+  }); });
+  if(TRUNC) msgs.push('광고가 많아 일부만 표시했습니다. 기간을 줄이거나 Claude에게 리포트를 요청하세요.');
+  if(YDAY) msgs.push('"어제"는 하루 데이터라 신호등을 판정하지 않습니다.');
+  document.getElementById('msgs').innerHTML=msgs.map(m=>'<div class="warn">'+esc(m)+'</div>').join('');
+  document.getElementById('foot').innerHTML='· 구매 = 공유 항목 구매. 캠페인 레벨은 측정이 섞여(mixed) 오므로 세트 값을 더해 합계를 만듭니다.<br>· 대시보드 신호등은 선택 기간 합계 기준의 <b>참고용</b>입니다(구매 0·70,000원 규칙은 생성 이후 누적으로 봅니다). "3일 연속" 같은 확정 판정은 일일 리포트("오늘 리포트 보여줘")에서 합니다.<br>· 최근 7일 구매는 7일 기여로 나중에 늘 수 있습니다. 오늘 데이터는 집계 중입니다.<br>· 이름이 DEL_/del- 로 시작하는 종료 캠페인·광고는 표시하지 않습니다.';
+}
+document.getElementById('acct').textContent=ACCOUNT;
+document.getElementById('range').addEventListener('change',load);
+load();
+</script>
+</body>
+</html>
