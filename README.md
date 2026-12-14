@@ -27,7 +27,7 @@ flowchart LR
 무료 플랜은 연결 도구 수와 사용량이 부족해 지원 대상에서 뺐다.
 
 ## 빠른 시작
-> GitHub가 처음이면 [docs/getting-started.md](docs/getting-started.md)부터 본다(초대 받기 → 내려받기 → 설치 → 확인). 슬라이드로 보려면 [onboarding/](onboarding/)의 PPTX.
+> GitHub가 처음이면 [docs/getting-started.md](docs/getting-started.md)부터 본다(저장소 열기 → 내려받기 → 설치 → 확인). 슬라이드로 보려면 [onboarding/](onboarding/)의 PPTX.
 
 1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 `dist/`의 플러그인 또는 단독 스킬 zip을 설치한다. 첫 대화는 [docs/opening-prompt.md](docs/opening-prompt.md)의 글을 붙여 넣어 시작한다.
 2. 시트의 `광고 세팅` 탭에 광고를 한 줄 적고, 확인(자동)이 `OK`가 되면 상태를 `등록 요청`으로 바꾼다.
@@ -56,7 +56,7 @@ flowchart LR
 상세와 API 형태: [docs/verified-recipes.md](docs/verified-recipes.md)
 
 ## 보안
-- **비공개(private) 저장소로 올린다.** 광고 계정·페이지·카탈로그·세트·픽셀 ID와 구글 시트 ID가 들어 있다.
+- **공개(public) 저장소다**(2026-12-14 전환, 주소 `0yeony/banobagi_ad`). 광고 계정·페이지·카탈로그·세트·픽셀 ID와 구글 시트 ID가 들어 있으므로, 시트 편집 권한은 운영 담당자에게만 주는 것을 권장한다.
 - 토큰·비밀번호·쿠키는 들어 있지 않다. `legacy/csv-tool`의 실제 설정 파일(`config.ini`)과 결과 폴더(`output/`)는 `.gitignore`로 뺐다.
 - 인증은 각자 AI 앱의 연결 도구 설정에서 한다. 저장소에 인증 정보를 넣지 않는다.
 
