@@ -81,7 +81,7 @@
 | `product_extensions_product_set_id` | `ads_create_creative`에서 거절됨("selection unavailable") |
 | `ads_create_creative`의 `placement_customizations` | 카탈로그를 함께 넣을 수 없음 → 3번 방식 사용 |
 | `url_tags` | 넣지 않는다. 올리브영 쪽에서 자동으로 붙음 |
-| 파일 업로드 | `ads_create_upload_url`은 이 계정에 아직 안 열림. `ads_creative_upload_media`(LOCAL_FILE) 업로드 창 사용 |
+| 파일 업로드 | `ads_creative_upload_media`(LOCAL_FILE) 채팅 업로드 창만 사용. `ads_create_upload_url` 미개방, 드라이브 공개 링크 URL 업로드·웹 페이지 업로드도 막힘(2026-12-14, [upload.md](upload.md)) |
 | 픽셀 | 연결 도구로 지정 불가. 새 세트에서 필요하면 광고 관리자에서 |
 | 보관(ARCHIVED) | 보관하면 수정·삭제 불가. 쓰지 않는다 |
 

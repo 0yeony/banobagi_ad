@@ -31,7 +31,7 @@ flowchart LR
 
 1. [docs/setup.md](docs/setup.md)대로 연결 도구를 붙이고 `dist/`의 플러그인 또는 단독 스킬 zip을 설치한다. 첫 대화는 [docs/opening-prompt.md](docs/opening-prompt.md)의 글을 붙여 넣어 시작한다.
 2. 시트의 `광고 세팅` 탭에 광고를 한 줄 적고, 확인(자동)이 `OK`가 되면 상태를 `등록 요청`으로 바꾼다.
-3. AI에게 **"시트 처리해줘"**. 만들 목록을 확인하고, 업로드 창에서 파일을 올린다.
+3. AI에게 **"시트 처리해줘"**. 만들 목록을 확인하고, 채팅에 뜨는 **메타 업로드 창**에서 PC 파일을 올린다(광고 관리자를 열지 않음, [docs/upload.md](docs/upload.md)).
 4. 광고 관리자에서 미리보기·타사 보고·카탈로그를 확인하고 **"켜줘"**.
 
 자세한 흐름: [docs/workflow.md](docs/workflow.md)
@@ -39,9 +39,9 @@ flowchart LR
 ## 폴더
 | 경로 | 내용 |
 |---|---|
-| `docs/` | 설치, 업무 흐름, 시트 설명, 검증된 생성 방법 |
+| `docs/` | 설치, 업무 흐름, 소재 업로드(채팅 업로드 창), 시트 설명, 검증된 생성 방법 |
 | `sheet/` | `AI 작업 지침` 탭 사본, 탭별 머리글 템플릿, 시트 재구성 방법 |
-| `plugin/banobagi-meta-ads/` | Claude 플러그인 v0.9.1 (시작 안내·일일 보고·성과 보고·진단·변경 적용·소재 세팅·PPT·예약 점검·대시보드, 쓰기 안전장치 훅) |
+| `plugin/banobagi-meta-ads/` | Claude 플러그인 v0.9.2 (시작 안내·일일 보고·성과 보고·진단·변경 적용·소재 세팅·PPT·예약 점검·대시보드, 쓰기 안전장치 훅) |
 | `skill/meta-sheet-setup/` | 플러그인 없이 claude.ai에 올리는 단독 스킬 |
 | `dist/` | 바로 올릴 수 있는 압축 파일: `meta-sheet-setup-skill.zip`(claude.ai), `banobagi-meta-ads-plugin.zip`(데스크톱 앱) |
 | `onboarding/` | 신규 담당자용 온보딩 슬라이드(PPTX, 웹 원본, 캡처, PPTX 생성 스크립트) |
@@ -52,6 +52,7 @@ flowchart LR
 - 단일 이미지·노출 위치별 이미지(1:1 + 세로, 테스트는 3:4) 모두 **광고 소스에 카탈로그와 All Products** 적용
 - 타사 보고(929908186158170)와 URL 매개변수는 올리브영 쪽에서 자동으로 붙음
 - 연결 도구로 광고 삭제 가능
+- (2026-12-14) 소재 파일은 채팅 메타 업로드 창으로 올리고, 이미지 크기 조회로 비율을 확인. 웹 페이지에서 바로 올리는 길은 이 계정에서 모두 막혀 있음([docs/upload.md](docs/upload.md))
 
 상세와 API 형태: [docs/verified-recipes.md](docs/verified-recipes.md)
 

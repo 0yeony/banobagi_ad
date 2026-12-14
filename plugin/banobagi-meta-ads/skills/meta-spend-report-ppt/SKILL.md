@@ -2,7 +2,7 @@
 name: meta-spend-report-ppt
 description: 기간별 메타 광고 소재 단위 소진 금액 보고서를 PPT로 만든다. "소재별 소진 PPT", "기간별 소진 금액 PPT로", "10/1~11/17 소재별 소진", "소진 보고서 만들어줘", "/meta-spend-ppt" 같은 요청에서 사용한다.
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
 ---
 
 # 소재별 소진 보고 PPT

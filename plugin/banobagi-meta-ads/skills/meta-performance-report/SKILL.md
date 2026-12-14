@@ -2,7 +2,7 @@
 name: meta-performance-report
 description: 사용자가 지정한 기간·범위의 메타 광고 성과를 보고한다(일일 리포트가 아닌 맞춤 조회). "지난주 성과", "11월 성과", "이번 달 효율", "10/1~11/17 성과", "warm이랑 cold 비교", "캠페인별 성과", "새 광고 성과 보고해줘", "/meta-report" 같은 요청에서 사용한다. 매일 아침 정형 리포트는 meta-daily-report를 쓴다.
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
 ---
 
 # 기간 성과 보고

@@ -2,7 +2,7 @@
 name: meta-efficiency-diagnosis
 description: 메타 광고 효율이 나빠진 원인을 찾고, 소재별 신호등·위너를 판정해 승인용 변경안을 만든다. "왜 떨어졌어", "CPC가 너무 높아", "CPA 올랐어", "구매가 안 나와", "효율 진단", "소재 판정해줘", "어떤 소재 꺼야 해?", "위너 뭐야", "/meta-diagnose" 같은 질문에서 사용한다. 실행은 하지 않고, 승인되면 meta-apply-changes로 넘긴다.
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
 ---
 
 # 효율 진단 · 소재 판정

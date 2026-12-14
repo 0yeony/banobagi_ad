@@ -1,6 +1,6 @@
 {
   "name": "banobagi-meta-ads",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "바노바기 메타 광고를 자연어로 세팅·운영·리뷰·분석하는 패키지. 실제 계정을 매번 조회해 운영 중 캠페인을 찾고, 구글 세팅 시트를 기준으로 판단하며, 모든 변경은 승인 후 실행하고 시트에 기록한다.",
   "author": {
     "name": "banobagi growth"
