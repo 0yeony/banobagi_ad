@@ -68,7 +68,15 @@
 - 노출 위치별 이미지 소재(placement-customized)는 만든 뒤에는 API로 Advantage+ 소재 보강·카탈로그 설정을 못 바꾼다 → 처음 만들 때 위 방법으로 넣는다.
 - `product_extensions_product_set_id`를 넣으면 거절된다. product_extensions만 켜면 '광고 소스'에 카탈로그가 들어가지 않는다 → 위의 `associated_product_set_id` 방법을 쓴다.
 - 광고 관리자에서 검수·수정하면 `creative_id`가 바뀐다(대기 중인 수정이 켜는 순간 함께 게시되는 경우 포함) → 재조회해 시트 '광고 세팅' T열(크리에이티브 ID) 갱신.
-- 이미지 업로드: `ads_create_upload_url`은 이 계정에서 막혀 있을 수 있다 → `ads_creative_upload_media`(LOCAL_FILE) 업로드 창에서 사용자가 파일을 고르고, 나오는 식별값 메시지를 보낸다. 드라이브 파일은 먼저 PC로 내려받게 안내.
+
+## 파일 업로드 (2026-12-14 확정: 채팅 업로드 창)
+- **방법은 하나**: `ads_creative_upload_media`(source=LOCAL_FILE, ad_account_id) → 대화 안에 메타 업로드 창이 뜬다 → 사용자가 Choose files → Continue → 자동으로 채워진 메시지(이미지 hash·영상 video ID)를 보낸다. 사용자는 광고 관리자를 열지 않는다. 사람용 안내: 저장소 `docs/upload.md`.
+- **받은 뒤 확인**(광고는 만들지 않는다):
+  1. `ads_get_ad_images`에 받은 hash를 넣어 width·height를 조회 → 1:1(1080x1080) / 4:5(1080x1350) / 9:16(1080x1920) 판정. 허용 오차 1.5% 안팎이면 같은 비율로 본다. 가로 600px 미만은 경고.
+  2. 파일 이름으로 시트 '광고 세팅' 탭의 행을 찾는다: G열 `파일 1:1`, H열 `파일 세로 4:5·9:16`. 정확히 같은 이름이면 그 소재 코드, 숫자 꼬리((1)·-1·_1)만 다르면 "비슷한 기존 소재"로 묻는다. 시트에 없으면 새 소재 후보로 다음 소재 코드를 제안만 한다.
+  3. 결과 표: 파일 이름 · hash · 크기·비율 · 짝지은 소재 코드 · 빠진 비율·문제.
+- 드라이브 파일은 먼저 PC로 내려받게 안내한다.
+- **안 되는 길**(같은 시도 반복 금지): `ads_create_upload_url`은 이 계정에 아직 안 열림("gradually rolled out") / `ads_creative_upload_local_image`의 rupload 주소로 Claude가 직접 보내기 실패(ProcessingFailedError·NotAuthorized) / 드라이브 공개 링크를 URL 업로드에 넣으면 메타가 못 받음(robots.txt) / 아티팩트 `/_blob/` 주소는 공개가 아님 / 아티팩트 페이지에서 메타 직접 요청은 CSP로 막힘. `ads_create_upload_url`이 열리면 웹 페이지 → Claude → 메타 경로를 다시 검토한다.
 
 ## 보고서용 이미지
 - 영상: API `picture`는 160px → 공개 영상 페이지(`facebook.com/watch/?v=<video_id>`) `og:image`로 1080px 표지.

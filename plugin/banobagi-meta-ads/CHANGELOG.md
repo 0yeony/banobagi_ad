@@ -1,5 +1,11 @@
 # 변경 이력
 
+## 0.9.2 — 2026-12-14 (소재 업로드를 채팅 업로드 창으로 확정)
+- 업무 흐름 3단계(소재 업로드)를 채팅 메타 업로드 창(`ads_creative_upload_media` LOCAL_FILE)으로 확정. 담당자는 광고 관리자를 열지 않는다.
+- meta-creative-setup: "업로드 창 띄워줘"·"소재 올려줘" 요청 추가. 업로드 뒤 `ads_get_ad_images`로 크기·비율 확인, 파일 이름을 '광고 세팅' G·H열과 짝지어 표로 보고. 업로드만으로는 광고를 만들지 않음.
+- mcp-notes: §파일 업로드 신설. 막힌 길(`ads_create_upload_url` 미개방, rupload 직접 전송 실패, 드라이브 공개 링크 robots.txt, 아티팩트 파일 비공개·CSP)을 기록해 반복 시도 방지.
+- README·CONNECTORS·HANDOVER에 업로드 창 안내 반영.
+
 ## 0.9.1 — 2026-12-07 (11/24 시트 개편 반영 · 저장소 v0.3 갈래와 합침)
 - 시트 구조를 개편 후 탭으로: 기준값 · 기본 세팅값 · 광고 세팅 · 새 세트 · 작업 기록 · AI 작업 지침(소재 목록·세팅 요청은 보관 탭). config `setup_sheet.tabs`, references/sheet-guide.md 다시 씀. 장부 = '작업 기록'.
 - meta-creative-setup: 시트 'AI 작업 지침' 탭을 읽고 따르는 방식으로(처리 조건: 상태 '등록 요청' & 확인(자동) 'OK').
